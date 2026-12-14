@@ -7,7 +7,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
@@ -25,6 +25,7 @@ let context: Context | undefined
 
 afterEach(async () => {
   await context?.fiber.dispose()
+  vi.unstubAllEnvs()
   context = undefined
   if (root !== undefined) await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 20 })
   root = undefined
@@ -51,6 +52,7 @@ async function waitFor(predicate: () => boolean): Promise<void> {
 describe('bridge-sketchup composition', () => {
   it('mounts tools and serves the local Origin-gated route through Loader', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-bridge-sketchup-'))
+    vi.stubEnv('LOCALAPPDATA', root)
     const configPath = join(root, 'cordis.yml')
     await writeFile(configPath, [
       "- name: '@deepseek-ai/dsh-host-webserver'",
@@ -100,6 +102,10 @@ describe('bridge-sketchup composition', () => {
       protocol: 1,
     })
     expect(config).not.toHaveProperty('tokenFile')
+    for (const key of ['chatPath', 'sessionBindPath', 'instanceStatusPath']) expect(config).not.toHaveProperty(key)
+    for (const path of ['sketchup-chat', 'sketchup-session-bind', 'sketchup-instance-status']) {
+      expect((await fetch(`http://127.0.0.1:${web.port}/ext/${path}`)).status).toBe(404)
+    }
 
     const client = await connect(web.port)
     client.ws.send(JSON.stringify({

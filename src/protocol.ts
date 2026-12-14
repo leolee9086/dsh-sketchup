@@ -10,26 +10,13 @@
 export const SKETCHUP_BRIDGE_PATH = '/ext/sketchup'
 
 /**
- * Origin emitted by the native SketchUp client. It is a local CSRF boundary,
- * analogous to the chrome-extension:// origin used by the browser bridge; it
- * is not intended to be a cryptographic secret.
+ * 本机扩展协议标记，旧版放在 Origin，新版放在 X-DSH-SketchUp。
+ * 它用来区分浏览器连接，不是身份凭据。
  */
 export const SKETCHUP_BRIDGE_ORIGIN = 'sketchup://dsh-bridge'
 
 /** Human-readable discovery endpoint registered by the Host plugin. */
 export const SKETCHUP_CONFIG_PATH = '/ext/sketchup-config'
-
-/** Launch endpoint for the reusable DSH WebView surface. */
-export const SKETCHUP_CHAT_PATH = '/ext/sketchup-chat'
-
-/** Authenticated RPC used by the WebView to bind its Agent Session to an instance. */
-export const SKETCHUP_SESSION_BIND_PATH = '/ext/sketchup-session-bind'
-
-/** Read-only status endpoint used by the WebView identity strip. */
-export const SKETCHUP_INSTANCE_STATUS_PATH = '/ext/sketchup-instance-status'
-
-/** Prefix stored in window.name while a native WebView surface is open. */
-export const SKETCHUP_SURFACE_WINDOW_PREFIX = 'dsh-sketchup:'
 
 /** Current wire protocol revision. */
 export const PROTOCOL_VERSION = 1 as const

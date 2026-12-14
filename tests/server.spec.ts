@@ -189,6 +189,20 @@ describe('SketchupBridgeServer', () => {
     client.ws.close()
   })
 
+  it('accepts native Ruby but rejects a missing marker and browser origins', async () => {
+    const harness = await startBridge()
+    const open = (headers: Record<string, string>) => new Promise<WebSocket>((resolve, reject) => {
+      const ws = new WebSocket(harness.url, { headers })
+      ws.once('open', () => resolve(ws))
+      ws.once('error', reject)
+    })
+    const headers = { 'X-DSH-SketchUp': SKETCHUP_BRIDGE_ORIGIN }
+    const client = await open(headers)
+    client.close()
+    await expect(open({})).rejects.toBeDefined()
+    await expect(open({ ...headers, Origin: 'http://127.0.0.1' })).rejects.toBeDefined()
+  })
+
   it('rejects a browser origin and a non-loopback upgrade', async () => {
     const harness = await startBridge()
     await expect(connect(harness.url, 'https://example.test')).rejects.toBeDefined()

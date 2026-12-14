@@ -19,21 +19,10 @@ import {
   DEFAULT_TOOL_TIMEOUT_MS,
   SKETCHUP_BRIDGE_ORIGIN,
   SKETCHUP_BRIDGE_PATH,
-  SKETCHUP_CHAT_PATH,
   SKETCHUP_CONFIG_PATH,
-  SKETCHUP_INSTANCE_STATUS_PATH,
-  SKETCHUP_SESSION_BIND_PATH,
 } from './protocol.ts'
 import { isLoopbackAddress, SketchupBridgeServer } from './server.ts'
-import {
-  registerSketchupSurface,
-  registerWebViewSurface,
-  SKETCHUP_SURFACE_OPTIONS,
-} from './surface.ts'
 import { registerSketchupTools } from './tools.ts'
-
-export { registerSketchupSurface, registerWebViewSurface, SKETCHUP_SURFACE_OPTIONS }
-export type { WebViewInstanceRegistry, WebViewSurfaceOptions } from './surface.ts'
 
 /** Loader-visible plugin name. */
 export const name = 'bridge-sketchup'
@@ -137,7 +126,9 @@ export async function apply(ctx: Context, config: Config | LiveConfig): Promise<
     get rubyExecuteEnabled() { return permissionValue(config.allowRubyExecute) },
   })
 
-  const upgrade: WebUpgradeRoute = {
+  // 0.2 的路由类型没有 auth。0.3 原生握手不使用网页登录，仅允许本机专用标记。
+  const upgrade: WebUpgradeRoute & { auth: 'anonymous' } = {
+    auth: 'anonymous',
     path: SKETCHUP_BRIDGE_PATH,
     handler: (req, socket, head) => { server.handleUpgrade(req, socket, head) },
   }
@@ -161,9 +152,6 @@ export async function apply(ctx: Context, config: Config | LiveConfig): Promise<
         wsUrl: `ws://127.0.0.1:${ctx.webServer.port}${SKETCHUP_BRIDGE_PATH}`,
         origin: SKETCHUP_BRIDGE_ORIGIN,
         protocol: 1,
-        chatPath: SKETCHUP_CHAT_PATH,
-        sessionBindPath: SKETCHUP_SESSION_BIND_PATH,
-        instanceStatusPath: SKETCHUP_INSTANCE_STATUS_PATH,
         instances: server.instances(),
       }))
     },
@@ -187,7 +175,6 @@ export async function apply(ctx: Context, config: Config | LiveConfig): Promise<
       })
     return () => { void removeDiscoveryFile() }
   }, 'bridge-sketchup: discovery file')
-  ctx.effect(() => registerSketchupSurface(ctx, server), 'bridge-sketchup: WebView surface')
 
   ctx.effect(() => {
     const disposers = registerSketchupTools(ctx, server, {

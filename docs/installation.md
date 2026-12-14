@@ -4,11 +4,11 @@
 
 `install.sh` 安装方式仅适用于 macOS 上已安装 DSH 和 pnpm 的环境；它不会引导安装 DSH。目前仅在 Bash 下使用模拟命令测试过此方式，尚未在 macOS 上结合 SketchUp 测试。Linux 不是 SketchUp 支持的平台。
 
-任何安装程序都不会启动、停止或重启正在运行的 DSH 或 SketchUp 进程。安装桥接文件后，请自行重启受影响的应用程序。Ruby 的 Host 安装菜单会在独立的 PowerShell 窗口中执行安装，期间仍可使用 SketchUp。
+安装程序不会启动或停止 DSH 和 SketchUp。请在插件管理器中确认新版已启用；在 SketchUp 加载扩展之前完成 Ruby 文件更新。
 
 ## Windows：将套件安装到现有 DSH 环境
 
-从 [v0.1.0-alpha.1 发布页](https://github.com/leolee9086/dsh-sketchup/releases/tag/v0.1.0-alpha.1)下载并解压 `dsh-sketchup-0.1.0-alpha.1.zip`。ZIP 包含 `install.ps1`、`install.sh`、`ruby/`、`scripts/` 和预构建的 `leolee9086-dsh-sketchup-0.1.0-alpha.1.tgz`。请保持这些文件和目录放在一起。
+从 [v0.1.0-alpha.3 发布页](https://github.com/leolee9086/dsh-sketchup/releases/tag/v0.1.0-alpha.3)下载并解压 `dsh-sketchup-0.1.0-alpha.3.zip`。ZIP 包含 `install.ps1`、`install.sh`、`ruby/`、`scripts/` 和预构建的 `leolee9086-dsh-sketchup-0.1.0-alpha.3.tgz`。请保持这些文件和目录放在一起。
 
 在解压后的目录中运行：
 
@@ -63,7 +63,7 @@ npm 包内包含 Ruby 文件和安装程序。在已安装的包目录中，或�
 
 安装 RBZ 或 Ruby 文件后，在“扩展程序”菜单中选择 **Install DSH Host for SketchUp...**（为 SketchUp 安装 DSH Host）。输入 DSH 配置档、DSH 主目录、DSH 可执行文件（默认为 `dsh`），以及可选的专用工具目录。
 
-此菜单会通过 HTTPS 从固定的 GitHub 发布版本 `v0.1.0-alpha.1` 下载 `bootstrap.ps1` 和 `SHA256SUMS`，验证引导脚本的 SHA256，然后使用经过编码、加引号的字面量参数启动独立的 PowerShell 进程。网络操作在 SketchUp UI 线程之外执行。引导脚本会下载固定发布版本的套件 ZIP，并在解压或执行前验证其 SHA256。每次重定向都会检查是否使用 HTTPS。SHA256SUMS 用于验证发布文件的传输完整性；它不是独立签名，也不能证明发布者身份。
+此菜单会通过 HTTPS 从固定的 GitHub 发布版本 `v0.1.0-alpha.3` 下载 `bootstrap.ps1` 和 `SHA256SUMS`，验证引导脚本的 SHA256，然后使用经过编码、加引号的字面量参数启动独立的 PowerShell 进程。网络操作在 SketchUp UI 线程之外执行。引导脚本会下载固定发布版本的套件 ZIP，并在解压或执行前验证其 SHA256。每次重定向都会检查是否使用 HTTPS。SHA256SUMS 用于验证发布文件的传输完整性；它不是独立签名，也不能证明发布者身份。
 
 如果 PATH 中已有 DSH 和 pnpm，引导脚本会复用它们。如果缺少工具，则仅通过 npm 将缺少的工具安装到专用安装前缀目录：
 
@@ -83,7 +83,7 @@ Ruby 菜单会传入 `-SkipRuby`，因为 Ruby 扩展已经安装。安装结果
   -PluginsDir 'D:\SketchUp Plugins'
 
 # 使用本地发布文件时，仍须提供与固定 ZIP 文件名匹配的校验和条目。
-.\scripts\bootstrap.ps1 -SuiteZip 'D:\Downloads\dsh-sketchup-0.1.0-alpha.1.zip' `
+.\scripts\bootstrap.ps1 -SuiteZip 'D:\Downloads\dsh-sketchup-0.1.0-alpha.3.zip' `
   -ChecksumFile 'D:\Downloads\SHA256SUMS' -DshCommand 'D:\Tools\dsh.cmd' -SkipRuby
 ```
 

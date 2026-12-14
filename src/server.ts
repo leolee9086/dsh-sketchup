@@ -151,10 +151,10 @@ export class SketchupBridgeServer {
     }
     const remoteAddress = this.deps.remoteAddressOverride ?? req.socket.remoteAddress
     const origin = req.headers.origin
-    // SketchUp is a native local client, so it has no browser extension
-    // identity to carry. The loopback fence plus a dedicated non-web Origin
-    // gives us the same zero-config CSRF boundary as the browser bridge.
-    if (!isLoopbackAddress(remoteAddress) || origin !== SKETCHUP_BRIDGE_ORIGIN) {
+    // Native clients on 0.3 use a dedicated header, never a web Origin.
+    // A browser WebSocket cannot supply this header. Do not accept a bare request.
+    const native = origin === undefined && req.headers['x-dsh-sketchup'] === SKETCHUP_BRIDGE_ORIGIN
+    if (!isLoopbackAddress(remoteAddress) || (!native && origin !== SKETCHUP_BRIDGE_ORIGIN)) {
       socket.destroy()
       return
     }

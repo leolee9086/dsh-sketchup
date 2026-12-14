@@ -45,7 +45,7 @@ NEEDS_BUILD=0
 NEEDS_PACK=0
 if (( ! SKIP_HOST )); then
   if [[ -z "$PACKAGE" ]]; then
-    PACKAGE="$ROOT/leolee9086-dsh-sketchup-0.1.0-alpha.1.tgz"
+    PACKAGE="$ROOT/leolee9086-dsh-sketchup-0.1.0-alpha.3.tgz"
     [[ -f "$PACKAGE" ]] || PACKAGE="$ROOT"
   fi
   [[ "$PACKAGE" = /* ]] || PACKAGE="$PWD/$PACKAGE"
@@ -146,4 +146,4 @@ if (( ! SKIP_RUBY )); then
     fi
   done
 fi
-echo 'Installation complete. Restart the affected DSH profile and SketchUp to load the bridge.'
+echo 'Installation complete. Check the plugin in DSH and load the matching SketchUp extension. Verify with sketchup_status.'

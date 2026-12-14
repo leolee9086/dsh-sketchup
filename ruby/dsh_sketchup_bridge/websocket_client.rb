@@ -46,7 +46,7 @@ module DSHSketchupBridge
         "GET #{@path} HTTP/1.1", "Host: #{@host}:#{@port}",
         "Upgrade: websocket", "Connection: Upgrade",
         "Sec-WebSocket-Key: #{key}", "Sec-WebSocket-Version: 13",
-        "Origin: #{BRIDGE_ORIGIN}", "", ""
+        "X-DSH-SketchUp: #{BRIDGE_ORIGIN}", "", ""
       ].join("\r\n")
       write_all(@socket, request)
       headers = read_http_headers

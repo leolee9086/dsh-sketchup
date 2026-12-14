@@ -49,7 +49,8 @@ BridgeTests.test("real HTTP upgrade starts writer and preserves coalesced first 
       headers = +""
       headers << socket.readpartial(1024) until headers.include?("\r\n\r\n")
       key = headers[/Sec-WebSocket-Key: ([^\r\n]+)/, 1]
-      BridgeTests.assert(headers.include?("Origin: sketchup://dsh-bridge"))
+      BridgeTests.assert(headers.include?("X-DSH-SketchUp: sketchup://dsh-bridge"))
+      BridgeTests.assert(!headers.match?(/^Origin:/i))
       accept = Base64.strict_encode64(Digest::SHA1.digest(key + DSHSketchupBridge::WebSocketClient::WEBSOCKET_GUID))
       response = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: #{accept}\r\n\r\n"
       socket.write(response + WebSocketFixture.frame(1, '{"t":"hello.ok"}'))

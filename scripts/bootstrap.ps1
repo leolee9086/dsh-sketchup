@@ -14,7 +14,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-$version = '0.1.0-alpha.1'
+$version = '0.1.0-alpha.3'
 $dshVersion = '0.1.5-rc.2'
 $pnpmVersion = '11.7.0'
 $asset = "dsh-sketchup-$version.zip"
@@ -50,7 +50,7 @@ function Get-HttpsFile([string]$Url, [string]$Destination, [long]$MaxBytes) {
     $request.AllowAutoRedirect = $false
     $request.Timeout = 60000
     $request.ReadWriteTimeout = 60000
-    $request.UserAgent = 'dsh-sketchup-installer/0.1.0-alpha.1'
+    $request.UserAgent = 'dsh-sketchup-installer/0.1.0-alpha.3'
     $response = $request.GetResponse()
     try {
       $status = [int]$response.StatusCode

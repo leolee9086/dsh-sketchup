@@ -5,11 +5,11 @@ $engine = (Get-Command pwsh).Source
 $root = Join-Path ([IO.Path]::GetTempPath()) ('private tool test ' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory "$root/bin","$root/suite" -Force | Out-Null
 Copy-Item "$repo/install.ps1" "$root/suite/"
-Set-Content "$root/suite/leolee9086-dsh-sketchup-0.1.0-alpha.1.tgz" 'mock release'
-$zip = Join-Path $root 'dsh-sketchup-0.1.0-alpha.1.zip'
+Set-Content "$root/suite/leolee9086-dsh-sketchup-0.1.0-alpha.3.tgz" 'mock release'
+$zip = Join-Path $root 'dsh-sketchup-0.1.0-alpha.3.zip'
 Compress-Archive -Path "$root/suite/*" -DestinationPath $zip
 $sums = Join-Path $root 'SHA256SUMS'
-Set-Content $sums (((Get-FileHash $zip).Hash.ToLower()) + '  dsh-sketchup-0.1.0-alpha.1.zip')
+Set-Content $sums (((Get-FileHash $zip).Hash.ToLower()) + '  dsh-sketchup-0.1.0-alpha.3.zip')
 Set-Content "$root/bin/node.ps1" 'Write-Output $env:TEST_NODE_VERSION; exit 0'
 Set-Content "$root/mock-dsh.ps1" '@{ args=@($args); home=$env:DSH_HOME } | ConvertTo-Json | Set-Content -LiteralPath $env:TEST_DSH_LOG; exit 0'
 Set-Content "$root/bin/npm.ps1" @'

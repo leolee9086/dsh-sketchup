@@ -74,16 +74,16 @@ $code = Run-Install @('-SkipRuby')
 Assert ($code[-1] -eq 0) 'mock source build failed'
 Assert ((Get-Content $env:INSTALL_BUILD_LOG -Raw).Contains('install|--frozen-lockfile|--ignore-scripts')) 'source install enabled dependency lifecycle scripts'
 Assert (Test-Path "$source/lib/index.js") 'build output missing'
-Set-Content "$source/leolee9086-dsh-sketchup-0.1.0-alpha.1.tgz" 'mock packed release'
+Set-Content "$source/leolee9086-dsh-sketchup-0.1.0-alpha.3.tgz" 'mock packed release'
 $code = Run-Install @('-SkipRuby')
 $invocation = Get-Content $env:INSTALL_TEST_LOG -Raw | ConvertFrom-Json
-Assert ((Get-FileHash -LiteralPath $invocation.args[-1]).Hash -eq (Get-FileHash "$source/leolee9086-dsh-sketchup-0.1.0-alpha.1.tgz").Hash) 'release tarball not cached'
+Assert ((Get-FileHash -LiteralPath $invocation.args[-1]).Hash -eq (Get-FileHash "$source/leolee9086-dsh-sketchup-0.1.0-alpha.3.tgz").Hash) 'release tarball not cached'
 # Offline bootstrap exercises checksum and extraction using the same real installer and mock DSH.
 Copy-Item "$repo/install.ps1" "$source/install.ps1"
-$archive = Join-Path $root 'dsh-sketchup-0.1.0-alpha.1.zip'
+$archive = Join-Path $root 'dsh-sketchup-0.1.0-alpha.3.zip'
 Compress-Archive -Path "$source/*" -DestinationPath $archive
 $sums = Join-Path $root 'SHA256SUMS'
-Set-Content $sums (((Get-FileHash $archive).Hash.ToLower()) + '  dsh-sketchup-0.1.0-alpha.1.zip')
+Set-Content $sums (((Get-FileHash $archive).Hash.ToLower()) + '  dsh-sketchup-0.1.0-alpha.3.zip')
 $before = @(Get-ChildItem $root -Recurse -Force | ForEach-Object FullName)
 & $PowerShellCommand -NoProfile -ExecutionPolicy Bypass -File "$repo/scripts/bootstrap.ps1" -DryRun -SuiteZip $archive -ChecksumFile $sums -DshHome $homeDir -DshCommand $mock -Profile test -SkipRuby
 Assert ($LASTEXITCODE -eq 0) 'bootstrap dry run failed'
@@ -98,7 +98,7 @@ $env:INSTALL_TEST_EXIT = '43'
 & $PowerShellCommand -NoProfile -ExecutionPolicy Bypass -File "$repo/scripts/bootstrap.ps1" -SuiteZip $archive -ChecksumFile $sums -DshHome $homeDir -DshCommand $mock -Profile test -SkipRuby
 Assert ($LASTEXITCODE -eq 43) 'bootstrap did not preserve inner native exit'
 $env:INSTALL_TEST_EXIT = '0'
-Set-Content $sums (('0' * 64) + '  dsh-sketchup-0.1.0-alpha.1.zip')
+Set-Content $sums (('0' * 64) + '  dsh-sketchup-0.1.0-alpha.3.zip')
 $logHash = (Get-FileHash $env:INSTALL_TEST_LOG).Hash
 & $PowerShellCommand -NoProfile -ExecutionPolicy Bypass -File "$repo/scripts/bootstrap.ps1" -SuiteZip $archive -ChecksumFile $sums -DshHome $homeDir -DshCommand $mock -Profile test -SkipRuby
 Assert ($LASTEXITCODE -eq 1) 'invalid checksum accepted'

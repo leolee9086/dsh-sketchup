@@ -1,7 +1,7 @@
 param([Parameter(Mandatory=$true)][string]$ReleaseDirectory)
 $ErrorActionPreference = 'Stop'
 $ReleaseDirectory = [IO.Path]::GetFullPath($ReleaseDirectory)
-$version='0.1.0-alpha.1'
+$version='0.1.0-alpha.3'
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('dsh-release-verify-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $temp | Out-Null
 function Assert($condition, $message) { if (-not $condition) { throw $message } }

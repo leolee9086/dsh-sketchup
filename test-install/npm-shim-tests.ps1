@@ -7,7 +7,7 @@ $cmd = Join-Path (Split-Path -Parent $npm.Source) 'npm.cmd'
 if (-not (Test-Path -LiteralPath $cmd)) { throw 'This regression check needs a Windows npm installation with sibling npm.cmd.' }
 $root = Join-Path ([IO.Path]::GetTempPath()) ('real npm shim ' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory "$root/source/lib" -Force | Out-Null
-Set-Content "$root/source/package.json" '{"name":"@leolee9086/dsh-sketchup","version":"0.1.0-alpha.1","files":["lib"],"scripts":{"prepack":"exit 99","postpack":"exit 99"}}'
+Set-Content "$root/source/package.json" '{"name":"@leolee9086/dsh-sketchup","version":"0.1.0-alpha.3","files":["lib"],"scripts":{"prepack":"exit 99","postpack":"exit 99"}}'
 Set-Content "$root/source/lib/index.js" 'export default {}'
 Set-Content "$root/mock dsh.ps1" '$args | ConvertTo-Json | Set-Content -LiteralPath $env:TEST_REAL_NPM_LOG; exit 0'
 Set-Content "$root/npmrc" ''
@@ -34,7 +34,7 @@ $arguments = Get-Content $env:TEST_REAL_NPM_LOG -Raw | ConvertFrom-Json
 if (-not (Test-Path -LiteralPath $arguments[-1])) { throw 'Actual npm tarball was not cached.' }
 $bytes = [IO.File]::ReadAllBytes($arguments[-1])
 if ($bytes.Length -lt 2 -or $bytes[0] -ne 31 -or $bytes[1] -ne 139) { throw 'Cached file is not an actual gzip tarball.' }
-Set-Content "$root/source/package.json" '{"name":"@leolee9086/dsh-sketchup","version":"0.1.0-alpha.1","scripts":{"prepare":"exit 99"}}'
+Set-Content "$root/source/package.json" '{"name":"@leolee9086/dsh-sketchup","version":"0.1.0-alpha.3","scripts":{"prepare":"exit 99"}}'
 & $PowerShellCommand -NoProfile -ExecutionPolicy Bypass -File "$repo/install.ps1" -SourceRoot "$root/source" -DshCommand "$root/mock dsh.ps1" -DshHome "$root/rejected home" -Profile test -SkipRuby
 if ($LASTEXITCODE -ne 1) { throw 'prepare lifecycle manifest was not rejected.' }
 if (Test-Path "$root/rejected home") { throw 'prepare guard wrote installation files.' }

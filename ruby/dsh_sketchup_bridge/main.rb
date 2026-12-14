@@ -16,7 +16,7 @@ end
 DSHSketchupBridge.boot_log("main loaded")
 
 module DSHSketchupBridge
-  VERSION = "0.1.0-alpha.2"
+  VERSION = "0.1.0-alpha.3"
   HOST = ENV.fetch("DSH_SKETCHUP_HOST", "127.0.0.1")
   # The Host listens on the DSH web server port, which is not fixed. It writes
   # that port to a discovery file; the environment variable stays as an override.
@@ -84,7 +84,6 @@ module DSHSketchupBridge
       @selection_signature = nil
       @host_caps = nil
       @sketchup_version = nil
-      @chat_dialog = nil
       @operation_names = []
       @adapter = ModelAdapter.new(self)
     end
@@ -188,41 +187,6 @@ module DSHSketchupBridge
 
     def toggle
       running? ? stop : start
-    end
-
-    # Open the reusable DSH WebView surface. The Host route performs the normal
-    # process-token exchange; this native side supplies only its instance id.
-    def open_chat
-      start unless running?
-      if @chat_dialog
-        @chat_dialog.show
-        return
-      end
-      unless connected?
-        @open_chat_when_connected = true
-        return # hello.ok 到达时投递主线程回调；不定时查询连接状态。
-      end
-      @open_chat_when_connected = false
-      properties = {
-        :dialog_title => "DSH SketchUp - #{short_instance_id}",
-        :scrollable => true,
-        :resizable => true,
-        :width => 1100,
-        :height => 780
-      }
-      dialog = UI::HtmlDialog.new(properties)
-      @chat_dialog = dialog
-      dialog.set_on_closed do
-        @chat_dialog = nil if @chat_dialog.equal?(dialog)
-      end
-      url = "http://#{HOST}:#{@connection_port || DSHSketchupBridge.connection_port}/ext/sketchup-chat?instanceId=#{instance_id}"
-      dialog.set_url(url)
-      dialog.center
-      dialog.show
-    rescue Exception => error
-      @chat_dialog = nil
-      log("chat window failed: #{error.class}: #{error.message}")
-      UI.messagebox("DSH SketchUp chat could not open: #{error.message}")
     end
 
     def status_text
@@ -372,7 +336,7 @@ module DSHSketchupBridge
         begin
           # Re-read discovery after a disconnect: Harness can move to another
           # port while SketchUp stays open. Keep this attempt's port for status
-          # and chat URLs so they describe the actual socket, not a later file.
+          # so it describes the actual socket, not a later file.
           @connection_port = DSHSketchupBridge.connection_port
           client = WebSocketClient.new(host: HOST, port: @connection_port, path: PATH)
           log("connecting to ws://#{HOST}:#{@connection_port}#{PATH}")
@@ -456,7 +420,6 @@ module DSHSketchupBridge
           @host_caps = frame["caps"]
         end
         record_event("bridge.connected", { "hostCaps" => @host_caps || {} })
-        @dispatcher.post { open_chat if @open_chat_when_connected }
         log("connected")
       when "ping"
         client.send_json({ "t" => "pong" })
@@ -743,7 +706,6 @@ module DSHSketchupBridge
   def self.install
     menu = UI.menu("Extensions")
     menu.add_item("DSH SketchUp Bridge: Start/Stop") { manager.toggle }
-    menu.add_item("DSH SketchUp Bridge: Open DSH Chat") { manager.open_chat }
      menu.add_item("DSH SketchUp Bridge: Status") { UI.messagebox(manager.status_text) }
     UI.start_timer(1.0, false) { manager.start }
   end

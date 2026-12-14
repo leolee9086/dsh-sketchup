@@ -8,7 +8,7 @@ cp "$ROOT/ruby/dsh_sketchup_bridge/"{main,setup}.rb "$TEST/source/ruby/dsh_sketc
 printf '{"name":"@leolee9086/dsh-sketchup"}\n' > "$TEST/source/package.json"
 printf 'built\n' > "$TEST/source/lib/index.js"
 printf 'original\n' > "$TEST/home/profiles/test/cordis.patch.yml"
-printf 'release package\n' > "$TEST/source/leolee9086-dsh-sketchup-0.1.0-alpha.1.tgz"
+printf 'release package\n' > "$TEST/source/leolee9086-dsh-sketchup-0.1.0-alpha.3.tgz"
 cat > "$TEST/bin/mock dsh" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s\n' "$@" > "$INSTALL_TEST_LOG"
@@ -46,7 +46,7 @@ run --skip-host
 export INSTALL_TEST_EXIT=31
 if run; then echo 'native failure accepted' >&2; exit 1; else [[ $? = 31 ]]; fi
 export INSTALL_TEST_EXIT=0
-rm "$TEST/source/leolee9086-dsh-sketchup-0.1.0-alpha.1.tgz" "$TEST/source/lib/index.js"
+rm "$TEST/source/leolee9086-dsh-sketchup-0.1.0-alpha.3.tgz" "$TEST/source/lib/index.js"
 run --skip-ruby
 mapfile -t args < "$INSTALL_TEST_LOG"
 [[ -f "${args[5]}" ]]

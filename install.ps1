@@ -66,7 +66,7 @@ try {
   $needsPack = $false
   if (-not $SkipHost) {
     if (-not $PackagePath) {
-      $tarball = Join-Path $SourceRoot 'leolee9086-dsh-sketchup-0.1.0-alpha.1.tgz'
+      $tarball = Join-Path $SourceRoot 'leolee9086-dsh-sketchup-0.1.0-alpha.3.tgz'
       $PackagePath = if (Test-Path -LiteralPath $tarball) { $tarball } else { $SourceRoot }
     }
     $PackagePath = [IO.Path]::GetFullPath($PackagePath)
@@ -179,7 +179,7 @@ try {
       }
     } finally { if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force } }
   }
-  Write-Host 'Installation complete. Restart the affected DSH profile and SketchUp to load the bridge.'
+  Write-Host 'Installation complete. Check the plugin in DSH and load the matching SketchUp extension. Verify with sketchup_status.'
 } catch {
   Write-Error -Message $_.Exception.Message -ErrorAction Continue
   if ($_.Exception.Data.Contains('ExitCode')) { exit [int]$_.Exception.Data['ExitCode'] }
